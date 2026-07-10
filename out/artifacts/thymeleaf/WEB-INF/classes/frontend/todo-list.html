@@ -1,0 +1,72 @@
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security6">
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>.file-upload-input { width: 150px; }</style>
+</head>
+<body class="bg-light">
+
+<div style="position: absolute; top: 15px; right: 20px; font-size: 24px; z-index: 1000;">
+    <a href="?lang=uz" style="text-decoration:none;">🇺🇿</a>
+    <a href="?lang=en" style="text-decoration:none;">🇺🇸</a>
+    <a href="?lang=ru" style="text-decoration:none;">🇷🇺</a>
+</div>
+
+<header class="p-3 bg-white shadow-sm mb-4">
+    <div class="container d-flex justify-content-between align-items-center">
+        <h4 class="m-0" th:text="#{app.name}">Mening Loyiham</h4>
+        <form th:action="@{/logout}" method="POST">
+            <button type="submit" class="btn btn-outline-danger btn-sm" th:text="#{logout.btn}">Chiqish</button>
+        </form>
+    </div>
+</header>
+
+<div class="container mt-5">
+    <h2 th:text="#{todo.list.title}">📋 Vazifalar ro'yxati</h2>
+
+    <div sec:authorize="hasRole('ADMIN')" class="card p-3 mb-4">
+        <form th:action="@{/todos/add}" method="POST" class="row g-3">
+            <div class="col-md-6">
+                <input type="text" name="title" class="form-control" th:placeholder="#{todo.add.placeholder}" required>
+            </div>
+            <div class="col-md-3">
+                <select name="priority" class="form-select">
+                    <option value="HIGH">HIGH</option><option value="MEDIUM">MEDIUM</option><option value="LOW">LOW</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100" th:text="#{todo.btn.add}">Qo'shish</button>
+            </div>
+        </form>
+    </div>
+
+    <table class="table table-striped table-hover bg-white shadow-sm align-middle">
+        <thead class="table-dark">
+        <tr>
+            <th th:text="#{todo.table.task}">Vazifa</th>
+            <th th:text="#{todo.table.priority}">Daraja</th>
+            <th sec:authorize="hasRole('ADMIN')" th:text="#{todo.table.actions}">Amallar</th>
+            <th th:text="#{todo.table.files}">Fayl boshqaruvi</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="todo : ${todos}">
+            <td th:text="${todo.title}"></td>
+            <td th:text="${todo.priority}"></td>
+            <td sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/todos/update/{id}(id=${todo.id})}" class="btn btn-sm btn-warning" th:text="#{todo.btn.edit}">Tahrir</a>
+                <a th:href="@{/todos/delete/{id}(id=${todo.id})}" class="btn btn-sm btn-danger" th:text="#{todo.btn.delete}">O'chirish</a>
+            </td>
+            <td>
+                <form th:action="@{/todos/upload/{id}(id=${todo.id})}" method="POST" enctype="multipart/form-data" class="d-flex align-items-center">
+                    <input type="file" name="file" class="form-control form-control-sm me-2" style="width: 150px;">
+                    <button type="submit" class="btn btn-sm btn-success" th:text="#{todo.btn.upload}">Yuklash</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
